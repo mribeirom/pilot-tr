@@ -49,8 +49,19 @@ def _abrir_pagina(page: Page, equipamento_id: str, cfg: Config) -> None:
 
 def _abrir_modal(page: Page, cfg: Config) -> None:
     espera = cfg.tempos.interface
-    page.locator(seletores.MENU_ACOES).click(timeout=espera)
-    page.locator(seletores.ITEM_ATUALIZAR_FIRMWARE).click(timeout=espera)
+    abrir = page.locator(seletores.ABRIR_FIRMWARE)
+    if abrir.count() != 1:
+        raise TravaSeguranca(
+            f"Esperado um único botão Atualizar Firmware; encontrados {abrir.count()}."
+        )
+    # Interface atual: o botão já fica visível na página. Na antiga, ficava
+    # escondido no menu Ações, que precisa ser aberto antes.
+    if not abrir.is_visible() and page.locator(seletores.MENU_ACOES).count() == 1:
+        page.locator(seletores.MENU_ACOES).click(timeout=espera)
+    texto = " ".join(abrir.inner_text().split())
+    if texto != "Atualizar Firmware":
+        raise TravaSeguranca(f"Botão de firmware com texto inesperado: {texto!r}.")
+    abrir.click(timeout=espera)
     page.locator(seletores.MODAL_FIRMWARE).wait_for(state="visible", timeout=espera)
 
 

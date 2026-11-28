@@ -71,7 +71,7 @@ Para interromper, pressione Ctrl+C no terminal. O robô mostra o resumo, e a pr�
 
 1. Confere a sessão e os filtros da lista. Com filtros diferentes, para antes de atualizar.
 2. Percorre todas as páginas e guarda os IDs do lote. Não há limite de quantidade.
-3. Para cada ID, abre a página do equipamento e faz o fluxo: Ações, Atualizar Firmware, escolher o firmware, Atualizar.
+3. Para cada ID, abre a página do equipamento e faz o fluxo: botão Atualizar Firmware, escolher o firmware, Atualizar. (Na interface antiga da OLT Cloud o botão ficava dentro do menu Ações; o robô abre esse menu se ele existir.)
 4. Registra a mensagem do site, volta para a lista e segue para o próximo equipamento.
 5. Mostra o resumo no final.
 

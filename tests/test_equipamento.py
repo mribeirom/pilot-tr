@@ -157,12 +157,31 @@ def test_pagina_ou_firmware_fora_do_lote_e_pulado(page, contexto, cfg, opcoes):
     assert not enviou(pedidos)
 
 
-def test_restaurar_de_fabrica_nunca_e_acionado(page, contexto, cfg):
-    servir(contexto, pagina_equipamento())
+@pytest.mark.parametrize("interface", ["nova", "antiga"])
+def test_restaurar_de_fabrica_nunca_e_acionado(page, contexto, cfg, interface):
+    servir(contexto, pagina_equipamento(interface=interface))
 
     atualizar(page, "100", cfg, simular=True)
 
     assert page.evaluate("window.restaurou") is None
+
+
+def test_interface_antiga_com_menu_acoes_continua_funcionando(page, contexto, cfg):
+    depois = pagina_equipamento(interface="antiga", toast=toast("OK", erro=False))
+    pedidos = servir(contexto, pagina_equipamento(interface="antiga"), depois)
+
+    assert atualizar(page, "100", cfg).status == STATUS_SUCESSO
+    assert enviou(pedidos) and not resetou(pedidos)
+
+
+@pytest.mark.parametrize("quantidade", [0, 2])
+def test_botao_de_firmware_ausente_ou_duplicado_e_pulado(page, contexto, cfg, quantidade):
+    pedidos = servir(contexto, pagina_equipamento(botoes_firmware=quantidade))
+
+    with pytest.raises(TravaSeguranca):
+        atualizar(page, "100", cfg)
+
+    assert not enviou(pedidos) and not resetou(pedidos)
 
 
 def test_sessao_expirada_e_detectada(page, contexto, cfg):

@@ -35,15 +35,28 @@ def pagina_equipamento(
     href_escolhido=None,
     liberar_botao=True,
     toast="",
+    interface="nova",
+    botoes_firmware=1,
 ):
     href = href_escolhido or f"/acs_software/do_update/15/{id_}?back_page=/tr-069/device/{id_}/info"
     habilitar = "b.classList.remove('disabled');" if liberar_botao else ""
-    return f"""<html><head><style>
-      .menu, #acs_firmware_update_modal {{ display: none; }}
-      .aberto {{ display: block !important; }}
-      .disabled {{ pointer-events: none; }}
-      </style></head><body>
-      <a href="/logout">Sair</a><p>{modelo}</p><p>{versao}</p>{toast}
+    if interface == "nova":
+        # Botões soltos na página, como na OLT Cloud atual.
+        botao = (
+            """<a class="ui label brown" onclick="abrirModal('#acs_firmware_update_modal')">"""
+            """<i class="ui icon download"></i> Atualizar Firmware</a>"""
+        )
+        acoes = f"""<div class="ui wrapping spaced large labels">
+          <div class="ui dropdown label more_actions"><div class="text">Diagnósticos</div>
+            <div class="menu"><div class="item" onclick="ping()">Ping</div></div></div>
+          {botao * botoes_firmware}
+          <a class="ui label red" onclick="restaurar()"><i class="ui icon undo"></i>
+            Restaurar Conf. de Fábrica</a>
+          <a class="ui label blue" onclick="modal_reboot()">Reiniciar</a>
+        </div>"""
+    else:
+        # Interface antiga: opção escondida no menu Ações.
+        acoes = """
       <div class="acs_menu"><div class="menu"><div class="item">Outro menu</div></div></div>
       <div class="acs_menu" onclick="this.querySelector('.menu').classList.add('aberto')">Ações
         <div class="menu">
@@ -51,7 +64,14 @@ def pagina_equipamento(
           <div class="item" onclick="abrirModal('acs_firmware_update_modal')">Atualizar Firmware</div>
           <div class="item" onclick="restaurar()">Restaurar</div>
         </div>
-      </div>
+      </div>"""
+    return f"""<html><head><style>
+      .menu, #acs_firmware_update_modal {{ display: none; }}
+      .aberto {{ display: block !important; }}
+      .disabled {{ pointer-events: none; }}
+      </style></head><body>
+      <a href="/logout">Sair</a><p>{modelo}</p><p>{versao}</p>{toast}
+      {acoes}
       <div id="acs_firmware_update_modal">
         <div class="ui dropdown" onclick="this.querySelector('.menu').classList.add('aberto')">
           Selecione

@@ -9,10 +9,11 @@ COLUNA_MODELO = 2
 COLUNA_SOFTWARE = 4
 COLUNA_STATUS = 10
 
-_ITEM_FIRMWARE = """.item[onclick*="acs_firmware_update_modal"]"""
-# A página tem dois .acs_menu; o de Ações é o que contém a opção de firmware.
-MENU_ACOES = f".acs_menu:has({_ITEM_FIRMWARE})"
-ITEM_ATUALIZAR_FIRMWARE = f"{MENU_ACOES} {_ITEM_FIRMWARE}"
+# Elemento que abre o modal de firmware. Na interface atual é um rótulo direto
+# (a.ui.label "Atualizar Firmware"); na antiga era um item dentro do menu Ações.
+ABRIR_FIRMWARE = """[onclick*="acs_firmware_update_modal"]"""
+# Interface antiga: a página tinha dois .acs_menu; o de Ações contém a opção de firmware.
+MENU_ACOES = f".acs_menu:has({ABRIR_FIRMWARE})"
 
 MODAL_FIRMWARE = "#acs_firmware_update_modal"
 SELETOR_FIRMWARE = "#acs_firmware_update_modal .ui.dropdown"
