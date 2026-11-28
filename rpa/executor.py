@@ -25,6 +25,7 @@ def executar(
     progresso: Progresso,
     simular: bool = False,
     repetir_erros: bool = False,
+    limite: int | None = None,
     acao: Callable[..., Resultado] = atualizar,
     aguardar_login: Callable[[], None] = lambda: input(
         "Sessão expirada. Faça login no navegador e pressione ENTER... "
@@ -40,6 +41,9 @@ def executar(
         e for e in equipamentos if not progresso.ja_enviado(e.id, repetir_erros)
     ]
     resumo["ja_enviado"] = len(equipamentos) - len(pendentes)
+    if limite is not None:
+        pendentes = pendentes[:limite]
+        print(f"Limite: só os {len(pendentes)} primeiros pendentes serão processados.")
 
     try:
         for numero, equipamento in enumerate(pendentes, start=1):

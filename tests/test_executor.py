@@ -86,6 +86,15 @@ def test_ids_ja_enviados_nao_sao_repetidos(page, cfg, progresso, lista):
     assert resumo["ja_enviado"] == 2
 
 
+def test_limite_processa_so_os_primeiros_pendentes(page, cfg, progresso, lista):
+    progresso.registrar("1", "sucesso", "x")
+    acao = roteiro({})
+
+    executar(page, cfg, progresso, limite=1, acao=acao)
+
+    assert acao.chamadas == ["2"]
+
+
 def test_repetir_erros_reenvia_apenas_erros(page, cfg, progresso, lista):
     progresso.registrar("1", "erro", "x")
     progresso.registrar("2", "sucesso", "x")

@@ -20,7 +20,15 @@ def ler_argumentos() -> argparse.Namespace:
     parser.add_argument(
         "--repetir-erros", action="store_true", help="reenvia IDs que receberam mensagem de erro"
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--limite",
+        type=int,
+        help="processa no máximo N equipamentos pendentes (útil para testes)",
+    )
+    argumentos = parser.parse_args()
+    if argumentos.limite is not None and argumentos.limite < 1:
+        parser.error("--limite precisa ser 1 ou mais.")
+    return argumentos
 
 
 def main() -> int:
@@ -56,6 +64,7 @@ def main() -> int:
                     progresso,
                     simular=argumentos.simular,
                     repetir_erros=argumentos.repetir_erros,
+                    limite=argumentos.limite,
                 )
                 imprimir_resumo(resumo)
         except (FiltrosInvalidos, SessaoExpirada) as erro:
